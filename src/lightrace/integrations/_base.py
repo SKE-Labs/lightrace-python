@@ -168,13 +168,23 @@ class TracingMixin:
         tracer = self._get_tracer()
         is_root = parent_run_id is None and self._root_run_id is None
 
-        # Determine parent OTel context
-        parent_ctx = otel_context.get_current()
+        # When async dispatch (e.g. langgraph __pregel_push on a sync
+        # handler) leaves the OTel current span empty, anchor the new span
+        # to the root's stored context — otherwise the backend sees a
+        # parentless span and splits one run across many traces.
+        parent_ctx: Any = None
         if parent_run_id:
             parent_obs = self._get_parent_obs(str(parent_run_id))
             if parent_obs and parent_obs.otel_context:
                 parent_ctx = parent_obs.otel_context
-        elif is_root and self._forced_trace_id:
+        if parent_ctx is None and not is_root and self._root_run_id is not None:
+            root_obs = self._runs.get(self._root_run_id)
+            if root_obs and root_obs.otel_context:
+                parent_ctx = root_obs.otel_context
+        if parent_ctx is None:
+            parent_ctx = otel_context.get_current()
+
+        if is_root and self._forced_trace_id:
             # Force the root span onto a specific trace by creating a remote
             # parent context with the desired trace ID.  The child span
             # inherits the trace ID but gets its own span ID.

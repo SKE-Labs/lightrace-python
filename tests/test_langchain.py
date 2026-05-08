@@ -225,3 +225,43 @@ class TestToolCallbacks:
         tool_span = next(s for s in spans if s.name == "get_weather")
         attrs = dict(tool_span.attributes or {})
         assert attrs.get("lightrace.observation.type") == "TOOL"
+
+    def test_orphan_child_anchors_to_root_trace(self, otel_capture):
+        """Children whose parent_run_id was never registered (e.g. lost across
+        a langgraph __pregel_push task boundary) must still anchor to the
+        root's trace, not spawn a new one.
+        """
+        handler = _make_handler(trace_name="agent-run")
+        root_id = uuid4()
+        unknown_parent_id = uuid4()
+        tool_id = uuid4()
+
+        handler.on_chain_start(
+            serialized={"id": ["langchain", "RunnableSequence"], "name": "agent-run"},
+            inputs={"q": "hi"},
+            run_id=root_id,
+            parent_run_id=None,
+        )
+        handler.on_tool_start(
+            serialized={"name": "read_file"},
+            input_str='{"path": "/foo"}',
+            run_id=tool_id,
+            parent_run_id=unknown_parent_id,
+        )
+        handler.on_tool_end(output="contents", run_id=tool_id)
+        handler.on_chain_end(outputs={"a": "b"}, run_id=root_id)
+
+        spans = otel_capture.get_finished_spans()
+        trace_ids = {format(s.context.trace_id, "032x") for s in spans}
+        assert len(trace_ids) == 1, f"orphan child created a new trace: {trace_ids}"
+
+        root_span = next(s for s in spans if s.name == "agent-run")
+        tool_span = next(s for s in spans if s.name == "read_file")
+        assert tool_span.parent is not None
+        assert tool_span.parent.span_id == root_span.context.span_id
+
+        as_root_count = sum(
+            1 for s in spans if (s.attributes or {}).get("lightrace.internal.as_root") == "true"
+        )
+        assert as_root_count == 1
+        assert dict(root_span.attributes or {}).get("lightrace.trace.name") == "agent-run"
