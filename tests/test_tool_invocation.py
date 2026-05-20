@@ -363,6 +363,42 @@ class TestSmartDispatch:
         finally:
             server.stop()
 
+    def test_no_input_empty_dict(self):
+        """Empty dict input for zero-arg tool → call with no args (dashboard sends {})."""
+
+        @trace(type="tool")
+        def ping_empty() -> str:
+            return "pong"
+
+        server = DevServer()
+        try:
+            port = server.start()
+            status, body = _request(
+                port, "/invoke", method="POST", body={"tool": "ping_empty", "input": {}}
+            )
+            assert status == 200
+            assert body["response"]["output"] == "pong"
+        finally:
+            server.stop()
+
+    def test_no_input_empty_dict_async(self):
+        """Empty dict input for zero-arg async tool → call with no args."""
+
+        @trace(type="tool")
+        async def ping_async() -> str:
+            return "pong"
+
+        server = DevServer()
+        try:
+            port = server.start()
+            status, body = _request(
+                port, "/invoke", method="POST", body={"tool": "ping_async", "input": {}}
+            )
+            assert status == 200
+            assert body["response"]["output"] == "pong"
+        finally:
+            server.stop()
+
     def test_default_params_with_partial_input(self):
         """Function with defaults: only required param key in input → spread."""
 

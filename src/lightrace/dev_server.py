@@ -69,32 +69,36 @@ def _api_response(code: int, message: str, response: Any = None) -> JSONResponse
 async def _dispatch_func(func: Any, input_data: Any) -> Any:
     """Call a tool function with smart kwarg spreading. Returns raw result."""
     spread = False
+    call_with_no_args = input_data is None
     if isinstance(input_data, dict):
         try:
             sig = inspect.signature(func)
+            params = list(sig.parameters.values())
             param_names = {
                 p.name
-                for p in sig.parameters.values()
+                for p in params
                 if p.kind not in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD)
             }
-            spread = len(param_names) > 0 and set(input_data.keys()).issubset(param_names)
+            has_var_keyword = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params)
+            if not param_names and not has_var_keyword:
+                call_with_no_args = True
+            else:
+                spread = len(param_names) > 0 and set(input_data.keys()).issubset(param_names)
         except (ValueError, TypeError):
             spread = False
 
     if asyncio.iscoroutinefunction(func):
+        if call_with_no_args:
+            return await func()
         if spread:
             return await func(**input_data)
-        elif input_data is not None:
-            return await func(input_data)
-        else:
-            return await func()
+        return await func(input_data)
     else:
+        if call_with_no_args:
+            return await asyncio.to_thread(func)
         if spread:
             return await asyncio.to_thread(func, **input_data)
-        elif input_data is not None:
-            return await asyncio.to_thread(func, input_data)
-        else:
-            return await asyncio.to_thread(func)
+        return await asyncio.to_thread(func, input_data)
 
 
 async def _invoke_tool(registry: dict[str, Any], tool_name: str, tool_input: Any) -> Any:
