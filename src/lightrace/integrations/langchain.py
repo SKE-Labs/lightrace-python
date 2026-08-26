@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import traceback
 from datetime import datetime, timezone
 from typing import Any, Sequence
 from uuid import UUID
@@ -221,7 +222,14 @@ class LightraceCallbackHandler(TracingMixin, BaseCallbackHandler):
             if error_type == "GraphBubbleUp":
                 self._end_obs(str(run_id))
                 return
-            self._end_obs(str(run_id), level="ERROR", status_message=str(error))
+            self._end_obs(
+                str(run_id),
+                level="ERROR",
+                status_message=str(error),
+                error_type=type(error).__name__ if error else "Unknown",
+                error_stacktrace="".join(traceback.format_exception(type(error), error, getattr(error, "__traceback__", None)))[:8000] if error else None,
+                error_handled=False,
+            )
         except Exception:
             logger.exception("Error in on_chain_error")
 
@@ -386,7 +394,14 @@ class LightraceCallbackHandler(TracingMixin, BaseCallbackHandler):
         **kwargs: Any,
     ) -> None:
         try:
-            self._end_obs(str(run_id), level="ERROR", status_message=str(error))
+            self._end_obs(
+                str(run_id),
+                level="ERROR",
+                status_message=str(error),
+                error_type=type(error).__name__ if error else "Unknown",
+                error_stacktrace="".join(traceback.format_exception(type(error), error, getattr(error, "__traceback__", None)))[:8000] if error else None,
+                error_handled=False,
+            )
         except Exception:
             logger.exception("Error in on_llm_error")
 
@@ -442,7 +457,14 @@ class LightraceCallbackHandler(TracingMixin, BaseCallbackHandler):
         **kwargs: Any,
     ) -> None:
         try:
-            self._end_obs(str(run_id), level="ERROR", status_message=str(error))
+            self._end_obs(
+                str(run_id),
+                level="ERROR",
+                status_message=str(error),
+                error_type=type(error).__name__ if error else "Unknown",
+                error_stacktrace="".join(traceback.format_exception(type(error), error, getattr(error, "__traceback__", None)))[:8000] if error else None,
+                error_handled=False,
+            )
         except Exception:
             logger.exception("Error in on_tool_error")
 
@@ -497,7 +519,14 @@ class LightraceCallbackHandler(TracingMixin, BaseCallbackHandler):
         **kwargs: Any,
     ) -> None:
         try:
-            self._end_obs(str(run_id), level="ERROR", status_message=str(error))
+            self._end_obs(
+                str(run_id),
+                level="ERROR",
+                status_message=str(error),
+                error_type=type(error).__name__ if error else "Unknown",
+                error_stacktrace="".join(traceback.format_exception(type(error), error, getattr(error, "__traceback__", None)))[:8000] if error else None,
+                error_handled=False,
+            )
         except Exception:
             logger.exception("Error in on_retriever_error")
 

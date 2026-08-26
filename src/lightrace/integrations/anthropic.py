@@ -21,6 +21,7 @@ Usage::
 from __future__ import annotations
 
 import logging
+import traceback
 from typing import Any
 
 from lightrace.integrations._base import TracingMixin, normalize_usage
@@ -148,7 +149,14 @@ class LightraceAnthropicInstrumentor(TracingMixin):
             self._finish_trace(run_id, result)
             return result
         except Exception as e:
-            self._end_obs(run_id, level="ERROR", status_message=str(e))
+            self._end_obs(
+                run_id,
+                level="ERROR",
+                status_message=str(e),
+                error_type=type(e).__name__,
+                error_stacktrace="".join(traceback.format_exception(type(e), e, e.__traceback__))[:8000],
+                error_handled=False,
+            )
             raise
 
     async def _trace_create_async(self, original: Any, args: tuple, kwargs: dict[str, Any]) -> Any:
@@ -160,7 +168,14 @@ class LightraceAnthropicInstrumentor(TracingMixin):
             self._finish_trace(run_id, result)
             return result
         except Exception as e:
-            self._end_obs(run_id, level="ERROR", status_message=str(e))
+            self._end_obs(
+                run_id,
+                level="ERROR",
+                status_message=str(e),
+                error_type=type(e).__name__,
+                error_stacktrace="".join(traceback.format_exception(type(e), e, e.__traceback__))[:8000],
+                error_handled=False,
+            )
             raise
 
     # ── Tracing wrappers for messages.stream ──────────────────────────
@@ -171,7 +186,14 @@ class LightraceAnthropicInstrumentor(TracingMixin):
             stream_manager = original(*args, **kwargs)
             return _StreamManagerWrapper(stream_manager, self, run_id)
         except Exception as e:
-            self._end_obs(run_id, level="ERROR", status_message=str(e))
+            self._end_obs(
+                run_id,
+                level="ERROR",
+                status_message=str(e),
+                error_type=type(e).__name__,
+                error_stacktrace="".join(traceback.format_exception(type(e), e, e.__traceback__))[:8000],
+                error_handled=False,
+            )
             raise
 
     async def _trace_stream_async(self, original: Any, args: tuple, kwargs: dict[str, Any]) -> Any:
@@ -180,7 +202,14 @@ class LightraceAnthropicInstrumentor(TracingMixin):
             stream_manager = await original(*args, **kwargs)
             return _AsyncStreamManagerWrapper(stream_manager, self, run_id)
         except Exception as e:
-            self._end_obs(run_id, level="ERROR", status_message=str(e))
+            self._end_obs(
+                run_id,
+                level="ERROR",
+                status_message=str(e),
+                error_type=type(e).__name__,
+                error_stacktrace="".join(traceback.format_exception(type(e), e, e.__traceback__))[:8000],
+                error_handled=False,
+            )
             raise
 
     # ── Helpers ───────────────────────────────────────────────────────

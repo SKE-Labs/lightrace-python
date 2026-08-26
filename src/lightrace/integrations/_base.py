@@ -6,6 +6,7 @@ import json
 import logging
 import random
 import sys
+import traceback
 from datetime import datetime, timezone
 from typing import Any
 
@@ -310,6 +311,9 @@ class TracingMixin:
         usage: dict[str, int] | None = None,
         level: str = "DEFAULT",
         status_message: str | None = None,
+        error_type: str | None = None,
+        error_stacktrace: str | None = None,
+        error_handled: bool | None = None,
     ) -> None:
         """End an observation by finishing the OTel span."""
         rid = str(run_id)
@@ -353,6 +357,19 @@ class TracingMixin:
                 span.set_status(otel_trace.StatusCode.ERROR, status_message or "Error")
                 if status_message:
                     span.set_attribute(attrs.OBSERVATION_STATUS_MESSAGE, status_message)
+                if error_type:
+                    span.set_attribute(attrs.OBSERVATION_ERROR_TYPE, error_type)
+                if error_stacktrace:
+                    truncated = error_stacktrace[:8000] if len(error_stacktrace) > 8000 else error_stacktrace
+                    span.set_attribute(attrs.OBSERVATION_ERROR_STACKTRACE, truncated)
+                if error_handled is not None:
+                    span.set_attribute(attrs.OBSERVATION_ERROR_HANDLED, str(error_handled).lower())
+                # Record exception for richer backend handling
+                if error_stacktrace:
+                    try:
+                        span.record_exception(Exception(status_message or "Error"))
+                    except Exception:
+                        pass
 
             span.end()
 

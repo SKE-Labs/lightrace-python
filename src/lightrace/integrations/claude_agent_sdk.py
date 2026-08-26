@@ -34,6 +34,7 @@ Usage — manual handler::
 from __future__ import annotations
 
 import logging
+import traceback
 from typing import Any, AsyncIterator
 
 from lightrace.integrations._base import TracingMixin, normalize_usage
@@ -287,6 +288,8 @@ class LightraceAgentHandler(TracingMixin):
                 usage=usage,
                 level="ERROR",
                 status_message=str(error_msg),
+                error_type="AgentError",
+                error_handled=False,
             )
         else:
             self._end_obs(self._agent_run_id, output=output, usage=usage)
@@ -349,6 +352,8 @@ class LightraceAgentHandler(TracingMixin):
                     output=output,
                     level="ERROR",
                     status_message=str(output),
+                    error_type="ToolError",
+                    error_handled=True,
                 )
             else:
                 self._end_obs(tool_run_id, output=output)

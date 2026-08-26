@@ -25,6 +25,7 @@ Usage::
 from __future__ import annotations
 
 import logging
+import traceback
 from typing import Any
 
 from lightrace.integrations._base import TracingMixin
@@ -204,7 +205,14 @@ class LightraceCrewAIInstrumentor(TracingMixin):
                 handler.end_crew(output=result)
                 return result
             except Exception as e:
-                handler._end_obs(handler._crew_run_id or "", level="ERROR", status_message=str(e))
+                handler._end_obs(
+                    handler._crew_run_id or "",
+                    level="ERROR",
+                    status_message=str(e),
+                    error_type=type(e).__name__,
+                    error_stacktrace="".join(traceback.format_exception(type(e), e, e.__traceback__))[:8000],
+                    error_handled=False,
+                )
                 raise
 
         Crew.kickoff = patched_kickoff
@@ -244,7 +252,12 @@ class LightraceCrewAIInstrumentor(TracingMixin):
                     return result
                 except Exception as e:
                     handler._end_obs(
-                        handler._crew_run_id or "", level="ERROR", status_message=str(e)
+                        handler._crew_run_id or "",
+                        level="ERROR",
+                        status_message=str(e),
+                        error_type=type(e).__name__,
+                        error_stacktrace="".join(traceback.format_exception(type(e), e, e.__traceback__))[:8000],
+                        error_handled=False,
                     )
                     raise
 

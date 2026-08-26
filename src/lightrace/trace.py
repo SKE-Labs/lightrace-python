@@ -6,6 +6,7 @@ import asyncio
 import functools
 import json
 import logging
+import traceback
 from contextvars import ContextVar
 from typing import Any, Callable, TypeVar
 
@@ -168,6 +169,9 @@ def _set_span_attributes(
     user_id: str | None = None,
     session_id: str | None = None,
     usage: dict[str, int] | None = None,
+    error_type: str | None = None,
+    error_stacktrace: str | None = None,
+    error_handled: bool | None = None,
 ) -> None:
     """Set lightrace.* span attributes on an OTel span."""
     if is_root:
@@ -215,6 +219,14 @@ def _set_span_attributes(
             span.set_attribute(attrs.OBSERVATION_LEVEL, level)
         if status_message:
             span.set_attribute(attrs.OBSERVATION_STATUS_MESSAGE, status_message)
+        if error_type:
+            span.set_attribute(attrs.OBSERVATION_ERROR_TYPE, error_type)
+        if error_stacktrace:
+            # Truncate stacktrace to 8000 chars
+            truncated = error_stacktrace[:8000]
+            span.set_attribute(attrs.OBSERVATION_ERROR_STACKTRACE, truncated)
+        if error_handled is not None:
+            span.set_attribute(attrs.OBSERVATION_ERROR_HANDLED, str(error_handled).lower())
 
         # Usage for generations
         if usage and obs_type == "generation":
@@ -231,6 +243,12 @@ def _set_span_attributes(
     # Set error status if applicable
     if level == "ERROR":
         span.set_status(otel_trace.StatusCode.ERROR, status_message or "Error")
+        # Record exception for better stack handling if available
+        if error_stacktrace:
+            try:
+                span.record_exception(Exception(status_message or "Error"))
+            except Exception:
+                pass
 
 
 def _execute_sync(
@@ -289,7 +307,7 @@ def _execute_sync(
                 is_root=is_root,
                 obs_type=obs_type,
                 obs_name=obs_name,
-                input_data=captured_input,
+                input_data=captured_input if "captured_input" in locals() else None,
                 output_data=None,
                 model=model,
                 metadata=static_metadata,
@@ -298,6 +316,9 @@ def _execute_sync(
                 user_id=user_id,
                 session_id=session_id,
                 usage=usage,
+                error_type=type(e).__name__,
+                error_stacktrace="".join(traceback.format_exception(type(e), e, e.__traceback__))[:8000],
+                error_handled=False,
             )
             raise
         finally:
@@ -359,7 +380,7 @@ async def _execute_async(
                 is_root=is_root,
                 obs_type=obs_type,
                 obs_name=obs_name,
-                input_data=captured_input,
+                input_data=captured_input if "captured_input" in locals() else None,
                 output_data=None,
                 model=model,
                 metadata=static_metadata,
@@ -368,6 +389,9 @@ async def _execute_async(
                 user_id=user_id,
                 session_id=session_id,
                 usage=usage,
+                error_type=type(e).__name__,
+                error_stacktrace="".join(traceback.format_exception(type(e), e, e.__traceback__))[:8000],
+                error_handled=False,
             )
             raise
         finally:

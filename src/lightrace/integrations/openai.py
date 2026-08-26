@@ -21,6 +21,7 @@ Usage::
 from __future__ import annotations
 
 import logging
+import traceback
 from typing import Any
 
 from lightrace.integrations._base import TracingMixin, normalize_usage
@@ -157,7 +158,14 @@ class LightraceOpenAIInstrumentor(TracingMixin):
             self._finish_chat_trace(run_id, result)
             return result
         except Exception as e:
-            self._end_obs(run_id, level="ERROR", status_message=str(e))
+            self._end_obs(
+                run_id,
+                level="ERROR",
+                status_message=str(e),
+                error_type=type(e).__name__,
+                error_stacktrace="".join(traceback.format_exception(type(e), e, e.__traceback__))[:8000],
+                error_handled=False,
+            )
             raise
 
     async def _trace_chat_async(self, original: Any, args: tuple, kwargs: dict[str, Any]) -> Any:
@@ -169,7 +177,14 @@ class LightraceOpenAIInstrumentor(TracingMixin):
             self._finish_chat_trace(run_id, result)
             return result
         except Exception as e:
-            self._end_obs(run_id, level="ERROR", status_message=str(e))
+            self._end_obs(
+                run_id,
+                level="ERROR",
+                status_message=str(e),
+                error_type=type(e).__name__,
+                error_stacktrace="".join(traceback.format_exception(type(e), e, e.__traceback__))[:8000],
+                error_handled=False,
+            )
             raise
 
     def _start_chat_trace(self, kwargs: dict[str, Any]) -> tuple[str, bool]:
@@ -231,7 +246,14 @@ class LightraceOpenAIInstrumentor(TracingMixin):
             self._finish_responses_trace(run_id, result)
             return result
         except Exception as e:
-            self._end_obs(run_id, level="ERROR", status_message=str(e))
+            self._end_obs(
+                run_id,
+                level="ERROR",
+                status_message=str(e),
+                error_type=type(e).__name__,
+                error_stacktrace="".join(traceback.format_exception(type(e), e, e.__traceback__))[:8000],
+                error_handled=False,
+            )
             raise
 
     async def _trace_responses_async(
@@ -245,7 +267,14 @@ class LightraceOpenAIInstrumentor(TracingMixin):
             self._finish_responses_trace(run_id, result)
             return result
         except Exception as e:
-            self._end_obs(run_id, level="ERROR", status_message=str(e))
+            self._end_obs(
+                run_id,
+                level="ERROR",
+                status_message=str(e),
+                error_type=type(e).__name__,
+                error_stacktrace="".join(traceback.format_exception(type(e), e, e.__traceback__))[:8000],
+                error_handled=False,
+            )
             raise
 
     def _start_responses_trace(self, kwargs: dict[str, Any]) -> tuple[str, bool]:

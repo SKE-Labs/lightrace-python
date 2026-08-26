@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import traceback
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Any
 
@@ -50,6 +51,9 @@ class Observation:
         self._model: str | None = None
         self._level: str = "DEFAULT"
         self._status_message: str | None = None
+        self._error_type: str | None = None
+        self._error_stacktrace: str | None = None
+        self._error_handled: bool | None = None
         self._ended = False
 
         # Set context so child spans see this observation
@@ -63,6 +67,9 @@ class Observation:
         usage: dict[str, int] | None = None,
         level: str | None = None,
         status_message: str | None = None,
+        error_type: str | None = None,
+        error_stacktrace: str | None = None,
+        error_handled: bool | None = None,
     ) -> None:
         """Update observation fields before ending."""
         if output is not None:
@@ -75,6 +82,12 @@ class Observation:
             self._level = level
         if status_message is not None:
             self._status_message = status_message
+        if error_type is not None:
+            self._error_type = error_type
+        if error_stacktrace is not None:
+            self._error_stacktrace = error_stacktrace[:8000] if len(error_stacktrace) > 8000 else error_stacktrace
+        if error_handled is not None:
+            self._error_handled = error_handled
 
     def end(self) -> None:
         """Emit the observation as an OTel span."""
@@ -108,6 +121,12 @@ class Observation:
                 span.set_attribute(attrs.OBSERVATION_LEVEL, self._level)
             if self._status_message:
                 span.set_attribute(attrs.OBSERVATION_STATUS_MESSAGE, self._status_message)
+            if self._error_type:
+                span.set_attribute(attrs.OBSERVATION_ERROR_TYPE, self._error_type)
+            if self._error_stacktrace:
+                span.set_attribute(attrs.OBSERVATION_ERROR_STACKTRACE, self._error_stacktrace[:8000])
+            if self._error_handled is not None:
+                span.set_attribute(attrs.OBSERVATION_ERROR_HANDLED, str(self._error_handled).lower())
 
             # Usage for generations
             if self._usage and self.type == "generation":
@@ -145,5 +164,12 @@ class Observation:
 
     def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
         if exc_val is not None:
-            self.update(level="ERROR", status_message=str(exc_val))
+            stack = "".join(traceback.format_exception(exc_type, exc_val, exc_tb))[:8000] if exc_tb else None
+            self.update(
+                level="ERROR",
+                status_message=str(exc_val),
+                error_type=exc_type.__name__ if exc_type else None,
+                error_stacktrace=stack,
+                error_handled=False,
+            )
         self.end()
