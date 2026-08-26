@@ -227,7 +227,13 @@ class LightraceCallbackHandler(TracingMixin, BaseCallbackHandler):
                 level="ERROR",
                 status_message=str(error),
                 error_type=type(error).__name__ if error else "Unknown",
-                error_stacktrace="".join(traceback.format_exception(type(error), error, getattr(error, "__traceback__", None)))[:8000] if error else None,
+                error_stacktrace="".join(
+                    traceback.format_exception(
+                        type(error), error, getattr(error, "__traceback__", None)
+                    )
+                )[:8000]
+                if error
+                else None,
                 error_handled=False,
             )
         except Exception:
@@ -399,7 +405,13 @@ class LightraceCallbackHandler(TracingMixin, BaseCallbackHandler):
                 level="ERROR",
                 status_message=str(error),
                 error_type=type(error).__name__ if error else "Unknown",
-                error_stacktrace="".join(traceback.format_exception(type(error), error, getattr(error, "__traceback__", None)))[:8000] if error else None,
+                error_stacktrace="".join(
+                    traceback.format_exception(
+                        type(error), error, getattr(error, "__traceback__", None)
+                    )
+                )[:8000]
+                if error
+                else None,
                 error_handled=False,
             )
         except Exception:
@@ -462,7 +474,13 @@ class LightraceCallbackHandler(TracingMixin, BaseCallbackHandler):
                 level="ERROR",
                 status_message=str(error),
                 error_type=type(error).__name__ if error else "Unknown",
-                error_stacktrace="".join(traceback.format_exception(type(error), error, getattr(error, "__traceback__", None)))[:8000] if error else None,
+                error_stacktrace="".join(
+                    traceback.format_exception(
+                        type(error), error, getattr(error, "__traceback__", None)
+                    )
+                )[:8000]
+                if error
+                else None,
                 error_handled=False,
             )
         except Exception:
@@ -524,7 +542,13 @@ class LightraceCallbackHandler(TracingMixin, BaseCallbackHandler):
                 level="ERROR",
                 status_message=str(error),
                 error_type=type(error).__name__ if error else "Unknown",
-                error_stacktrace="".join(traceback.format_exception(type(error), error, getattr(error, "__traceback__", None)))[:8000] if error else None,
+                error_stacktrace="".join(
+                    traceback.format_exception(
+                        type(error), error, getattr(error, "__traceback__", None)
+                    )
+                )[:8000]
+                if error
+                else None,
                 error_handled=False,
             )
         except Exception:

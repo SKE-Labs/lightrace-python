@@ -85,7 +85,9 @@ class Observation:
         if error_type is not None:
             self._error_type = error_type
         if error_stacktrace is not None:
-            self._error_stacktrace = error_stacktrace[:8000] if len(error_stacktrace) > 8000 else error_stacktrace
+            self._error_stacktrace = (
+                error_stacktrace[:8000] if len(error_stacktrace) > 8000 else error_stacktrace
+            )
         if error_handled is not None:
             self._error_handled = error_handled
 
@@ -124,9 +126,13 @@ class Observation:
             if self._error_type:
                 span.set_attribute(attrs.OBSERVATION_ERROR_TYPE, self._error_type)
             if self._error_stacktrace:
-                span.set_attribute(attrs.OBSERVATION_ERROR_STACKTRACE, self._error_stacktrace[:8000])
+                span.set_attribute(
+                    attrs.OBSERVATION_ERROR_STACKTRACE, self._error_stacktrace[:8000]
+                )
             if self._error_handled is not None:
-                span.set_attribute(attrs.OBSERVATION_ERROR_HANDLED, str(self._error_handled).lower())
+                span.set_attribute(
+                    attrs.OBSERVATION_ERROR_HANDLED, str(self._error_handled).lower()
+                )
 
             # Usage for generations
             if self._usage and self.type == "generation":
@@ -164,7 +170,11 @@ class Observation:
 
     def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
         if exc_val is not None:
-            stack = "".join(traceback.format_exception(exc_type, exc_val, exc_tb))[:8000] if exc_tb else None
+            stack = (
+                "".join(traceback.format_exception(exc_type, exc_val, exc_tb))[:8000]
+                if exc_tb
+                else None
+            )
             self.update(
                 level="ERROR",
                 status_message=str(exc_val),

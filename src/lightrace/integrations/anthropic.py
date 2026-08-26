@@ -154,7 +154,9 @@ class LightraceAnthropicInstrumentor(TracingMixin):
                 level="ERROR",
                 status_message=str(e),
                 error_type=type(e).__name__,
-                error_stacktrace="".join(traceback.format_exception(type(e), e, e.__traceback__))[:8000],
+                error_stacktrace="".join(traceback.format_exception(type(e), e, e.__traceback__))[
+                    :8000
+                ],
                 error_handled=False,
             )
             raise
@@ -173,7 +175,9 @@ class LightraceAnthropicInstrumentor(TracingMixin):
                 level="ERROR",
                 status_message=str(e),
                 error_type=type(e).__name__,
-                error_stacktrace="".join(traceback.format_exception(type(e), e, e.__traceback__))[:8000],
+                error_stacktrace="".join(traceback.format_exception(type(e), e, e.__traceback__))[
+                    :8000
+                ],
                 error_handled=False,
             )
             raise
@@ -191,7 +195,9 @@ class LightraceAnthropicInstrumentor(TracingMixin):
                 level="ERROR",
                 status_message=str(e),
                 error_type=type(e).__name__,
-                error_stacktrace="".join(traceback.format_exception(type(e), e, e.__traceback__))[:8000],
+                error_stacktrace="".join(traceback.format_exception(type(e), e, e.__traceback__))[
+                    :8000
+                ],
                 error_handled=False,
             )
             raise
@@ -207,7 +213,9 @@ class LightraceAnthropicInstrumentor(TracingMixin):
                 level="ERROR",
                 status_message=str(e),
                 error_type=type(e).__name__,
-                error_stacktrace="".join(traceback.format_exception(type(e), e, e.__traceback__))[:8000],
+                error_stacktrace="".join(traceback.format_exception(type(e), e, e.__traceback__))[
+                    :8000
+                ],
                 error_handled=False,
             )
             raise

@@ -1,9 +1,10 @@
 """Tests for error_type, stacktrace, handled attributes."""
+
 import pytest
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 
-from lightrace.trace import _set_otel_exporter, _set_client_defaults, _tool_registry, trace
+from lightrace.trace import _set_client_defaults, _set_otel_exporter, _tool_registry, trace
 from tests.conftest import InMemorySpanExporter
 
 
@@ -74,7 +75,8 @@ class TestTraceErrorAttributes:
         assert attrs.get("lightrace.observation.error_type") == "RuntimeError"
 
     def test_context_manager_error_captures_stacktrace(self, otel_setup):
-        # Test via trace decorator with context-manager style (using Observation directly would need Lightrace client fixture)
+        # Test via trace decorator with context-manager style
+        # (using Observation directly would need Lightrace client fixture)
         # For simplicity, verify that a second span error also captures stacktrace correctly
         exporter = otel_setup
 
@@ -118,6 +120,7 @@ class TestObservationErrorAttributes:
     def test_observation_update_with_error_attributes(self):
         from opentelemetry.sdk.trace import TracerProvider
         from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+
         from lightrace.client import Lightrace
 
         memory_exporter = InMemorySpanExporter()
@@ -170,6 +173,7 @@ class TestObservationErrorAttributes:
     def test_observation_context_manager_error(self):
         from opentelemetry.sdk.trace import TracerProvider
         from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+
         from lightrace.client import Lightrace
 
         memory_exporter = InMemorySpanExporter()
@@ -197,7 +201,7 @@ class TestObservationErrorAttributes:
 
         try:
             with pytest.raises(ValueError, match="obs boom"):
-                with lt.span(name="obs-ctx") as obs:
+                with lt.span(name="obs-ctx"):
                     raise ValueError("obs boom")
 
             spans = memory_exporter.get_finished_spans()

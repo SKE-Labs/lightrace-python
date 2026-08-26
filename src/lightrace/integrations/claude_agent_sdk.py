@@ -34,7 +34,6 @@ Usage — manual handler::
 from __future__ import annotations
 
 import logging
-import traceback
 from typing import Any, AsyncIterator
 
 from lightrace.integrations._base import TracingMixin, normalize_usage

@@ -6,7 +6,6 @@ import json
 import logging
 import random
 import sys
-import traceback
 from datetime import datetime, timezone
 from typing import Any
 
@@ -360,7 +359,11 @@ class TracingMixin:
                 if error_type:
                     span.set_attribute(attrs.OBSERVATION_ERROR_TYPE, error_type)
                 if error_stacktrace:
-                    truncated = error_stacktrace[:8000] if len(error_stacktrace) > 8000 else error_stacktrace
+                    truncated = (
+                        error_stacktrace[:8000]
+                        if len(error_stacktrace) > 8000
+                        else error_stacktrace
+                    )
                     span.set_attribute(attrs.OBSERVATION_ERROR_STACKTRACE, truncated)
                 if error_handled is not None:
                     span.set_attribute(attrs.OBSERVATION_ERROR_HANDLED, str(error_handled).lower())

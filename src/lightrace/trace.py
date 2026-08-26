@@ -317,7 +317,9 @@ def _execute_sync(
                 session_id=session_id,
                 usage=usage,
                 error_type=type(e).__name__,
-                error_stacktrace="".join(traceback.format_exception(type(e), e, e.__traceback__))[:8000],
+                error_stacktrace="".join(traceback.format_exception(type(e), e, e.__traceback__))[
+                    :8000
+                ],
                 error_handled=False,
             )
             raise
@@ -390,7 +392,9 @@ async def _execute_async(
                 session_id=session_id,
                 usage=usage,
                 error_type=type(e).__name__,
-                error_stacktrace="".join(traceback.format_exception(type(e), e, e.__traceback__))[:8000],
+                error_stacktrace="".join(traceback.format_exception(type(e), e, e.__traceback__))[
+                    :8000
+                ],
                 error_handled=False,
             )
             raise
