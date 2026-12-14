@@ -33,6 +33,7 @@ dependencies = [
 ]
 
 [project.urls]
+Homepage = "https://intent.mn/en/lightrace"
 Repository = "https://github.com/SKE-Labs/lightrace-python"
 Changelog = "https://github.com/SKE-Labs/lightrace-python/blob/main/CHANGELOG.md"
 
